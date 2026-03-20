@@ -1,0 +1,12 @@
+# Python environment and caches
+venv/
+__pycache__/
+*.py[cod]
+
+# Large local model artifacts and binaries
+llama_bin/
+llama_bin_cpu/
+*.zip
+
+# Generated outputs
+outputs/reports/

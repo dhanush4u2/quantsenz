@@ -1,0 +1,12 @@
+torch
+numpy
+fastapi
+uvicorn
+python-multipart
+psutil
+tqdm
+safetensors
+requests
+transformers
+accelerate
+gguf
