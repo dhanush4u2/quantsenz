@@ -3,133 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="QuantSense — Adaptive LLM Compression Engine">
 <title>QuantSense</title>
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#080810;--surface:#0e0e1a;--surface2:#13131f;--border:#1e1e30;
-  --text:#e0e0ff;--muted:#5555aa;--dim:#2a2a45;
-  --green:#00ff88;--blue:#4488ff;--amber:#ffaa00;
-  --red:#ff4466;--purple:#aa44ff;--cyan:#00ddff;
-  --r:8px;
-}
-body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;line-height:1.5;min-height:100vh}
-header{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
-.logo{font-size:18px;font-weight:700;letter-spacing:2px;color:var(--cyan)}
-.logo span{color:var(--muted);font-weight:400;font-size:12px;margin-left:10px;letter-spacing:0}
-#gstatus{font-size:10px;font-weight:700;padding:4px 12px;border-radius:99px;text-transform:uppercase;letter-spacing:1px;background:var(--dim);color:var(--muted);border:1px solid var(--border)}
-#gstatus.ready{background:#001a0a;color:var(--green);border-color:#003318}
-#gstatus.working{background:#000d22;color:var(--blue);border-color:#001844}
-#gstatus.error{background:#1a000a;color:var(--red);border-color:#330011}
-
-.layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 53px)}
-.sidebar{border-right:1px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--surface)}
-.main{background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
-
-.card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px}
-.card-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:10px}
-
-input,select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:7px 10px;font-size:12px;outline:none;transition:border-color 0.15s}
-input:focus,select:focus{border-color:var(--blue)}
-.btn{width:100%;background:transparent;color:var(--cyan);border:1px solid var(--cyan);border-radius:var(--r);padding:8px;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;margin-top:5px}
-.btn:hover{background:var(--cyan);color:#000}
-.btn:disabled{opacity:0.25;cursor:not-allowed;background:transparent}
-.btn.green{color:var(--green);border-color:var(--green)}
-.btn.green:hover{background:var(--green);color:#000}
-.btn.amber{color:var(--amber);border-color:var(--amber)}
-.btn.amber:hover{background:var(--amber);color:#000}
-.btn.purple{color:var(--purple);border-color:var(--purple)}
-.btn.purple:hover{background:var(--purple);color:#000}
-
-.stat-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)}
-.stat-row:last-child{border-bottom:none}
-.stat-label{font-size:11px;color:var(--muted)}
-.stat-val{font-size:12px;font-weight:700;font-family:'Courier New',monospace}
-.stat-val.green{color:var(--green)}
-.stat-val.blue{color:var(--blue)}
-.stat-val.amber{color:var(--amber)}
-.stat-val.cyan{color:var(--cyan)}
-
-.msg{font-size:11px;color:var(--muted);margin-top:6px;min-height:14px;line-height:1.4}
-.msg.ok{color:var(--green)}
-.msg.err{color:var(--red)}
-
-.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 20px;background:var(--surface)}
-.tab{padding:10px 18px;font-size:12px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color 0.15s;letter-spacing:0.5px}
-.tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
-.tab-content{display:none;flex:1;overflow:hidden}
-.tab-content.active{display:flex;flex-direction:column}
-
-canvas{display:block}
-
-.chat-wrap{flex:1;display:flex;flex-direction:column;padding:20px;gap:12px}
-.chat-box{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
-.msg-user,.msg-bot{padding:10px 14px;border-radius:var(--r);font-size:13px;max-width:80%;line-height:1.5}
-.msg-user{background:#000d22;color:var(--blue);align-self:flex-end;border:1px solid #001844}
-.msg-bot{background:var(--surface2);border:1px solid var(--border);color:var(--text);align-self:flex-start}
-.msg-bot.thinking{color:var(--muted);font-style:italic}
-.chat-row{display:flex;gap:8px}
-.chat-row input{flex:1}
-.chat-row .btn{width:auto;padding:8px 16px;margin-top:0}
-
-.log-panel{background:var(--bg);border-top:1px solid var(--border);padding:10px 20px;max-height:120px;overflow-y:auto;font-family:'Courier New',monospace;font-size:11px;color:var(--muted)}
-.log-line{padding:1px 0}
-.lq8{color:var(--red)}
-.lq6{color:var(--amber)}
-.lq4{color:var(--green)}
-.lq3{color:var(--blue)}
-.lf16{color:var(--purple)}
-
-.tooltip{position:absolute;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px 12px;font-size:11px;pointer-events:none;z-index:10;color:var(--text);min-width:140px}
-</style>
+<link rel="stylesheet" href="/static/style.css?v=20260509">
 </head>
 <body>
 
 <header>
-  <div class="logo">QUANTSENSE <span>adaptive llm compression</span></div>
+  <div class="logo">
+    <span class="logo-text">QUANTSENSE</span>
+    <span class="logo-sub">adaptive llm compression</span>
+  </div>
   <div id="gstatus">idle</div>
 </header>
 
 <div class="layout">
   <div class="sidebar">
+
     <div class="card">
       <div class="card-title">Model</div>
-      <input id="model-input" value="TinyLlama/TinyLlama-1.1B-Chat-v1.0" style="margin-bottom:6px">
-      <button class="btn" id="btn-load" onclick="loadModel()">Load model</button>
+      <input id="model-input" value="TinyLlama/TinyLlama-1.1B-Chat-v1.0" style="margin-bottom:4px">
+      <button class="btn" id="btn-load" onclick="loadModel()">Load Model</button>
       <p class="msg" id="load-msg"></p>
     </div>
 
     <div class="card">
-      <div class="card-title">Pipeline</div>
-      <button class="btn green"  id="btn-profile"          onclick="profileModel()"   disabled>Profile layers</button>
-      <button class="btn amber"  id="btn-compress"         onclick="compressModel()"  disabled>Compress</button>
-      <button class="btn"        id="btn-export"           onclick="exportModel()"    disabled>Export GGUF</button>
-      <button class="btn purple" id="btn-export-adaptive"  onclick="exportAdaptive()" disabled>Export adaptive GGUF</button>
-      <p class="msg" id="pipe-msg"></p>
+      <div class="card-title">Use Case</div>
+      <select id="usecase-select">
+        <option value="general">General Purpose</option>
+        <option value="medical">Medical / Clinical</option>
+        <option value="legal">Legal / Compliance</option>
+        <option value="code">Code / Engineering</option>
+        <option value="creative">Creative Writing</option>
+        <option value="finance">Financial Analysis</option>
+      </select>
+      <p class="msg" style="margin-top:4px;color:var(--muted);font-size:10px">
+        Profiling prompts adapt to selected use case.
+      </p>
     </div>
 
     <div class="card">
-      <div class="card-title">Model info</div>
-      <div class="stat-row"><span class="stat-label">Status</span><span class="stat-val cyan" id="s-status">—</span></div>
-      <div class="stat-row"><span class="stat-label">Parameters</span><span class="stat-val" id="s-params">—</span></div>
-      <div class="stat-row"><span class="stat-label">Size</span><span class="stat-val" id="s-size">—</span></div>
-      <div class="stat-row"><span class="stat-label">Layers</span><span class="stat-val" id="s-layers">—</span></div>
+      <div class="card-title">Pipeline</div>
+      <button class="btn green"  id="btn-profile"         onclick="profileModel()"   disabled>Profile Layers</button>
+      <button class="btn amber"  id="btn-compress"         onclick="compressModel()"  disabled>Compress</button>
+      <button class="btn"        id="btn-export"           onclick="exportModel()"    disabled>Export GGUF</button>
+      <button class="btn blue"   id="btn-export-adaptive"  onclick="exportAdaptive()" disabled>Export Adaptive GGUF</button>
+      <p class="msg" id="pipe-msg"></p>
+      <div class="pipeline-steps">
+        <div class="pipeline-step" id="step-load"><span class="step-icon">1</span> Load model</div>
+        <div class="pipeline-step" id="step-profile"><span class="step-icon">2</span> Profile layers</div>
+        <div class="pipeline-step" id="step-compress"><span class="step-icon">3</span> Compress</div>
+        <div class="pipeline-step" id="step-export"><span class="step-icon">4</span> Export</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Model Info</div>
+      <div class="stat-row"><span class="stat-label">Status</span><span class="stat-val blue" id="s-status">--</span></div>
+      <div class="stat-row"><span class="stat-label">Parameters</span><span class="stat-val" id="s-params">--</span></div>
+      <div class="stat-row"><span class="stat-label">Size (FP32)</span><span class="stat-val" id="s-size">--</span></div>
+      <div class="stat-row"><span class="stat-label">Layers</span><span class="stat-val" id="s-layers">--</span></div>
+      <div class="stat-row"><span class="stat-label">Dtype</span><span class="stat-val" id="s-dtype">--</span></div>
     </div>
 
     <div class="card">
       <div class="card-title">Results</div>
-      <div class="stat-row"><span class="stat-label">Speed before</span><span class="stat-val" id="r-sb">—</span></div>
-      <div class="stat-row"><span class="stat-label">Speed after</span><span class="stat-val green" id="r-sa">—</span></div>
-      <div class="stat-row"><span class="stat-label">Speed gain</span><span class="stat-val green" id="r-sg">—</span></div>
-      <div class="stat-row"><span class="stat-label">Size before</span><span class="stat-val" id="r-zb">—</span></div>
-      <div class="stat-row"><span class="stat-label">Size after</span><span class="stat-val green" id="r-za">—</span></div>
-      <div class="stat-row"><span class="stat-label">Accuracy</span><span class="stat-val amber" id="r-acc">—</span></div>
+      <div class="stat-row"><span class="stat-label">Speed before</span><span class="stat-val" id="r-sb">--</span></div>
+      <div class="stat-row"><span class="stat-label">Speed after</span><span class="stat-val green" id="r-sa">--</span></div>
+      <div class="stat-row"><span class="stat-label">Speed gain</span><span class="stat-val green" id="r-sg">--</span></div>
+      <div class="stat-row"><span class="stat-label">Size before</span><span class="stat-val" id="r-zb">--</span></div>
+      <div class="stat-row"><span class="stat-label">Size after</span><span class="stat-val green" id="r-za">--</span></div>
+      <div class="stat-row"><span class="stat-label">Accuracy</span><span class="stat-val" id="r-acc">--</span></div>
     </div>
+
   </div>
 
   <div class="main">
     <div class="tabs">
-      <div class="tab active" onclick="switchTab('network')">Neural network</div>
+      <div class="tab active" onclick="switchTab('network')">Neural Network</div>
       <div class="tab" onclick="switchTab('compress')">Compression</div>
       <div class="tab" onclick="switchTab('chat')">Chat</div>
     </div>
@@ -149,643 +100,14 @@ canvas{display:block}
       <div class="chat-wrap">
         <div class="chat-box" id="chat-box"></div>
         <div class="chat-row">
-          <input id="chat-input" placeholder="Ask the model..." onkeydown="if(event.key==='Enter')sendChat()">
-          <button class="btn" onclick="sendChat()" style="width:auto;margin:0;padding:8px 16px">Send</button>
+          <input id="chat-input" placeholder="Ask the compressed model..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="btn" onclick="sendChat()" style="width:auto;margin:0;padding:7px 16px">Send</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<div class="tooltip" id="tooltip" style="display:none"></div>
-
-<script>
-const API = 'http://localhost:8000'
-const $ = id => document.getElementById(id)
-
-let layerData    = {}
-let compressAnim = null
-let nnAnim       = null
-let nnState      = { phase: 'idle', tick: 0 }
-let tooltip      = $('tooltip')
-let resultsLoaded = false
-
-function setStatus(s){
-  const el = $('gstatus')
-  el.textContent = s
-  el.className = s==='ready'?'ready':['loading','profiling','compressing','exporting'].includes(s)?'working':s==='error'?'error':''
-}
-
-function setMsg(id, txt, type=''){
-  const el = $(id)
-  el.textContent = txt
-  el.className = 'msg'+(type?' '+type:'')
-}
-
-function allBtns(disabled){
-  ['btn-load','btn-profile','btn-compress','btn-export','btn-export-adaptive']
-    .forEach(id=>$(id).disabled=disabled)
-}
-
-async function apiGet(p){ const r=await fetch(API+p); return r.json() }
-async function apiPost(p,b={}){
-  const r=await fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})
-  if(!r.ok){const e=await r.json();throw new Error(e.detail||'failed')}
-  return r.json()
-}
-
-setInterval(async()=>{
-  try{
-    const s=await apiGet('/status')
-    setStatus(s.status)
-    $('s-status').textContent=s.status
-    if(s.model_size_mb) $('s-size').textContent=s.model_size_mb+' MB'
-    if(s.has_results && !resultsLoaded){ refreshResults(); resultsLoaded=true }
-  }catch(_){}
-},2000)
-
-async function loadModel(){
-  allBtns(true)
-  setMsg('load-msg','Loading model...')
-  setStatus('loading')
-  try{
-    const r=await apiPost('/load',{model_name:$('model-input').value.trim()})
-    setMsg('load-msg',`✓ ${r.params_B}B params — ${r.size_mb} MB`,'ok')
-    $('s-params').textContent=r.params_B+'B'
-    $('s-size').textContent=r.size_mb+' MB'
-    $('btn-load').disabled=false
-    $('btn-profile').disabled=false
-    nnState.phase='idle'
-    drawNN()
-    setStatus('ready')
-  }catch(e){
-    setMsg('load-msg','✗ '+e.message,'err')
-    setStatus('error')
-    $('btn-load').disabled=false
-  }
-}
-
-async function profileModel(){
-  allBtns(true)
-  setMsg('pipe-msg','Profiling — running gradient analysis...')
-  setStatus('profiling')
-  nnState.phase='profiling'
-  drawNN()
-  try{
-    const r=await apiPost('/profile')
-    layerData=r.layer_scores||{}
-    $('s-layers').textContent=r.layers_scored
-    nnState.phase='profiled'
-    drawNN()
-    setMsg('pipe-msg',`✓ ${r.params_scored} tensors scored`,'ok')
-    $('btn-load').disabled=false
-    $('btn-profile').disabled=false
-    $('btn-compress').disabled=false
-    setStatus('ready')
-  }catch(e){
-    setMsg('pipe-msg','✗ '+e.message,'err')
-    setStatus('error')
-    $('btn-load').disabled=false
-    $('btn-profile').disabled=false
-  }
-}
-
-async function compressModel(){
-  allBtns(true)
-  switchTab('compress')
-  setMsg('pipe-msg','Compressing with adaptive quantization...')
-  setStatus('compressing')
-  nnState.phase='compressing'
-  startCompressAnim()
-  try{
-    const r=await apiPost('/compress',{strategy:'adaptive'})
-    stopCompressAnim()
-    nnState.phase='compressed'
-    if(document.querySelector('#tab-network.active')) drawNN()
-    refreshResults()
-    resultsLoaded = true
-    addLog(`✓ Done — ${r.summary?.reduction_pct}% smaller | ${JSON.stringify(r.summary?.bit_distribution||{})}`, 'lq4')
-    setMsg('pipe-msg',`✓ ${r.summary?.reduction_pct}% smaller`,'ok')
-    $('btn-load').disabled=false
-    $('btn-profile').disabled=false
-    $('btn-compress').disabled=false
-    $('btn-export').disabled=false
-    $('btn-export-adaptive').disabled=false
-    setStatus('ready')
-  }catch(e){
-    stopCompressAnim()
-    setMsg('pipe-msg','✗ '+e.message,'err')
-    setStatus('error')
-    $('btn-load').disabled=false
-    $('btn-profile').disabled=false
-    $('btn-compress').disabled=false
-  }
-}
-
-async function exportModel(){
-  allBtns(true)
-  setMsg('pipe-msg','Exporting GGUF...')
-  try{
-    const r=await apiPost('/export')
-    setMsg('pipe-msg',`✓ GGUF ${r.size_mb} MB → ${r.path}`,'ok')
-  }catch(e){ setMsg('pipe-msg','✗ '+e.message,'err') }
-  allBtns(false)
-  $('btn-export').disabled=false
-  $('btn-export-adaptive').disabled=false
-}
-
-async function exportAdaptive(){
-  allBtns(true)
-  setMsg('pipe-msg','Exporting adaptive GGUF...')
-  setStatus('exporting')
-  try{
-    const r=await apiPost('/export_adaptive')
-    const res=r.result
-    setMsg('pipe-msg',`✓ Adaptive GGUF: ${res.output_mb} MB (${res.reduction_pct}% smaller)`,'ok')
-    nnState.phase='exported'
-    drawNN()
-  }catch(e){ setMsg('pipe-msg','✗ '+e.message,'err') }
-  allBtns(false)
-  $('btn-export').disabled=false
-  $('btn-export-adaptive').disabled=false
-  setStatus('ready')
-}
-
-async function refreshResults(){
-  try{
-    const r=await apiGet('/results')
-    if(r.error) return
-    $('r-sb').textContent =r.speed_before+' tok/s'
-    $('r-sa').textContent =r.speed_after+' tok/s'
-    $('r-sg').textContent =r.speed_gain+'×'
-    $('r-zb').textContent =r.size_before_mb+' MB'
-    $('r-za').textContent =r.size_after_mb+' MB'
-    $('r-acc').textContent=r.accuracy_retained+'%'
-  }catch(_){}
-}
-
-function switchTab(name){
-  document.querySelectorAll('.tab').forEach((t,i)=>{
-    t.classList.toggle('active',['network','compress','chat'][i]===name)
-  })
-  document.querySelectorAll('.tab-content').forEach(c=>{
-    c.classList.toggle('active',c.id==='tab-'+name)
-  })
-  if(name==='network') drawNN()
-  if(name==='compress') drawCompressStatic()
-}
-
-function addLog(text, cls=''){
-  const p=$('log-panel')
-  const d=document.createElement('div')
-  d.className='log-line'+(cls?' '+cls:'')
-  d.textContent=text
-  p.appendChild(d)
-  p.scrollTop=p.scrollHeight
-}
-
-// ── Sensitivity helpers ─────────────────────────────
-
-function scoreToColor(score, alpha=1){
-  if(score===undefined||score===null) return `rgba(40,40,80,${alpha})`
-  if(score>0.75) return `rgba(255,68,102,${alpha})`
-  if(score>0.50) return `rgba(255,170,0,${alpha})`
-  if(score>0.25) return `rgba(0,255,136,${alpha})`
-  return `rgba(68,136,255,${alpha})`
-}
-
-function scoreToBits(score){
-  if(score>0.75) return 8
-  if(score>0.50) return 6
-  if(score>0.25) return 4
-  return 3
-}
-
-function getLayerArray(){
-  return Object.entries(layerData)
-    .filter(([k])=>k.startsWith('layer_'))
-    .sort((a,b)=>parseInt(a[0].replace('layer_',''))-parseInt(b[0].replace('layer_','')))
-}
-
-// ── Neural Network Visualizer ───────────────────────
-
-function drawNN(){
-  const canvas = $('nn-canvas')
-  if(!canvas) return
-  const W = canvas.parentElement?.offsetWidth || 800
-  const H = canvas.parentElement?.offsetHeight || 500
-  canvas.width  = W
-  canvas.height = H
-  const ctx = canvas.getContext('2d')
-
-  ctx.clearRect(0,0,W,H)
-  ctx.fillStyle = '#080810'
-  ctx.fillRect(0,0,W,H)
-
-  const layers = getLayerArray()
-
-  if(!layers.length){
-    drawEmptyNN(ctx, W, H)
-    return
-  }
-
-  const n       = layers.length
-  const padX    = 60
-  const padY    = 60
-  const plotW   = W - padX*2
-  const plotH   = H - padY*2
-  const layerGap = plotW / (n - 1)
-
-  // How many neurons to show per layer (visual only)
-  const NEURONS = 7
-  const neuronGap = plotH / (NEURONS + 1)
-
-  // Draw connections first (behind neurons)
-  for(let i=0;i<n-1;i++){
-    const [,scoreA] = layers[i]
-    const [,scoreB] = layers[i+1]
-    const x1 = padX + i * layerGap
-    const x2 = padX + (i+1) * layerGap
-
-    for(let na=0;na<NEURONS;na++){
-      for(let nb=0;nb<NEURONS;nb++){
-        const y1 = padY + (na+1)*neuronGap
-        const y2 = padY + (nb+1)*neuronGap
-
-        // Connection opacity based on score
-        const avgScore = ((scoreA||0.5)+(scoreB||0.5))/2
-        let alpha = 0.04 + avgScore * 0.12
-
-        // During profiling — animate some connections
-        if(nnState.phase==='profiling'){
-          alpha = 0.02 + Math.random()*0.15
-        }
-
-        // After profiling — color by sensitivity
-        const col = scoreToColor(avgScore, alpha)
-        ctx.strokeStyle = col
-        ctx.lineWidth   = 0.5
-
-        ctx.beginPath()
-        ctx.moveTo(x1, y1)
-        ctx.lineTo(x2, y2)
-        ctx.stroke()
-      }
-    }
-  }
-
-  // Draw neurons
-  for(let i=0;i<n;i++){
-    const [name, score] = layers[i]
-    const x = padX + i * layerGap
-    const bits = scoreToBits(score||0.5)
-
-    for(let na=0;na<NEURONS;na++){
-      const y = padY + (na+1)*neuronGap
-      const r = 4 + (score||0.5)*4
-
-      // Glow ring
-      const col = scoreToColor(score, 0.15)
-      ctx.beginPath()
-      ctx.arc(x, y, r+4, 0, Math.PI*2)
-      ctx.fillStyle = col
-      ctx.fill()
-
-      // Neuron body
-      ctx.beginPath()
-      ctx.arc(x, y, r, 0, Math.PI*2)
-      ctx.fillStyle = scoreToColor(score, 0.9)
-      ctx.fill()
-    }
-
-    // Layer label at bottom
-    const layerNum = name.replace('layer_','')
-    ctx.fillStyle = '#333366'
-    ctx.font      = '10px Segoe UI'
-    ctx.textAlign = 'center'
-    ctx.fillText(layerNum, x, H-padY+18)
-
-    // Bit label at top for compressed state
-    if(nnState.phase==='compressed'||nnState.phase==='exported'){
-      ctx.fillStyle = scoreToColor(score, 1)
-      ctx.font      = 'bold 10px Segoe UI'
-      ctx.textAlign = 'center'
-      ctx.fillText(bits+'b', x, padY-10)
-    }
-
-    // Score label at top for profiled state
-    if(nnState.phase==='profiled'){
-      ctx.fillStyle = scoreToColor(score, 0.8)
-      ctx.font      = '9px Segoe UI'
-      ctx.textAlign = 'center'
-      ctx.fillText(score.toFixed(2), x, padY-10)
-    }
-  }
-
-  // Input/output labels
-  ctx.fillStyle='#334466'
-  ctx.font='11px Segoe UI'
-  ctx.textAlign='center'
-  const lx = padX + 0 * layerGap
-  const rx = padX + (n-1) * layerGap
-  ctx.fillText('input', lx, H-padY+32)
-  ctx.fillText('output', rx, H-padY+32)
-
-  // Phase label
-  const phaseLabels = {
-    idle:       'load a model to begin',
-    profiling:  'measuring gradient sensitivity per layer...',
-    profiled:   'sensitivity scored — colors show importance',
-    compressing:'applying adaptive quantization...',
-    compressed: 'compressed — bit-widths shown above each layer',
-    exported:   'exported to GGUF — ready for deployment',
-  }
-  ctx.fillStyle='#334466'
-  ctx.font='12px Segoe UI'
-  ctx.textAlign='left'
-  ctx.fillText(phaseLabels[nnState.phase]||'', padX, 24)
-
-  // Legend
-  const legend = [{c:'rgba(255,68,102,1)',l:'8-bit (critical)'},{c:'rgba(255,170,0,1)',l:'6-bit'},{c:'rgba(0,255,136,1)',l:'4-bit'},{c:'rgba(68,136,255,1)',l:'3-bit'}]
-  let lxpos = W-padX
-  legend.slice().reverse().forEach(item=>{
-    ctx.fillStyle=item.c
-    ctx.font='10px Segoe UI'
-    ctx.textAlign='right'
-    ctx.fillText(item.l, lxpos, 24)
-    lxpos -= ctx.measureText(item.l).width + 20
-    ctx.beginPath()
-    ctx.arc(lxpos+4, 20, 4, 0, Math.PI*2)
-    ctx.fillStyle=item.c
-    ctx.fill()
-    lxpos -= 12
-  })
-
-  // Animate if profiling
-  if(nnState.phase==='profiling'){
-    nnState.tick = (nnState.tick||0)+1
-    if(nnState.tick < 200){
-      requestAnimationFrame(()=>drawNN())
-    }
-  }
-}
-
-function drawEmptyNN(ctx, W, H){
-  // Draw placeholder network — 6 layers of dots
-  const layers = 8
-  const neurons = 6
-  const padX = 80, padY = 80
-  const gapX = (W-padX*2)/(layers-1)
-  const gapY = (H-padY*2)/(neurons-1)
-
-  for(let i=0;i<layers;i++){
-    for(let j=0;j<layers;j++){
-      if(i===layers-1) continue
-      for(let na=0;na<neurons;na++){
-        for(let nb=0;nb<neurons;nb++){
-          ctx.strokeStyle=`rgba(30,30,60,0.8)`
-          ctx.lineWidth=0.5
-          ctx.beginPath()
-          ctx.moveTo(padX+i*gapX, padY+na*gapY)
-          ctx.lineTo(padX+(i+1)*gapX, padY+nb*gapY)
-          ctx.stroke()
-        }
-      }
-    }
-  }
-
-  for(let i=0;i<layers;i++){
-    for(let j=0;j<neurons;j++){
-      ctx.beginPath()
-      ctx.arc(padX+i*gapX, padY+j*gapY, 5, 0, Math.PI*2)
-      ctx.fillStyle=`rgba(40,40,80,0.8)`
-      ctx.fill()
-      ctx.strokeStyle=`rgba(60,60,120,0.5)`
-      ctx.lineWidth=1
-      ctx.stroke()
-    }
-  }
-
-  ctx.fillStyle='#222255'
-  ctx.font='14px Segoe UI'
-  ctx.textAlign='center'
-  ctx.fillText('load a model to see layer sensitivity', W/2, H-20)
-}
-
-// ── Compression Visualizer ──────────────────────────
-
-let compStep = 0
-let compInterval = null
-
-function drawCompressStatic(){
-  const canvas = $('cmp-canvas')
-  if(!canvas) return
-  const W = canvas.parentElement?.offsetWidth || 800
-  const H = (canvas.parentElement?.offsetHeight||400) - 130
-  canvas.width  = W
-  canvas.height = H
-  const ctx = canvas.getContext('2d')
-  ctx.clearRect(0,0,W,H)
-  ctx.fillStyle='#080810'
-  ctx.fillRect(0,0,W,H)
-
-  const layers = getLayerArray()
-  if(!layers.length){
-    ctx.fillStyle='#222255'
-    ctx.font='13px Segoe UI'
-    ctx.textAlign='center'
-    ctx.fillText('run profile then compress to see the animation', W/2, H/2)
-    return
-  }
-
-  drawCompressFrame(ctx, W, H, layers, compStep)
-}
-
-function drawCompressFrame(ctx, W, H, layers, done){
-  ctx.clearRect(0,0,W,H)
-  ctx.fillStyle='#080810'
-  ctx.fillRect(0,0,W,H)
-
-  const n    = layers.length
-  const padL = 50, padR = 20, padT = 50, padB = 50
-  const plotW = W - padL - padR
-  const plotH = H - padT - padB
-  const gap  = 2
-  const barW = Math.max(6,(plotW-gap*(n-1))/n)
-
-  // Title
-  ctx.fillStyle='#334466'
-  ctx.font='12px Segoe UI'
-  ctx.textAlign='left'
-  ctx.fillText(`Compressing: ${Math.min(done,n)} / ${n} layers`, padL, 24)
-
-  // Progress bar
-  ctx.fillStyle='#111133'
-  ctx.fillRect(padL, 32, plotW, 4)
-  ctx.fillStyle=done>=n?'#00ff88':'#4488ff'
-  ctx.fillRect(padL, 32, plotW*(Math.min(done,n)/n), 4)
-
-  // Bit level horizontal lines
-  const bitLevels = [{b:16,label:'F16'},{b:8,label:'Q8'},{b:4,label:'Q4'},{b:3,label:'Q3'}]
-  bitLevels.forEach(({b,label})=>{
-    const y = padT + plotH - plotH*(b/16)
-    ctx.strokeStyle='#111133'
-    ctx.lineWidth=1
-    ctx.setLineDash([4,4])
-    ctx.beginPath()
-    ctx.moveTo(padL,y)
-    ctx.lineTo(W-padR,y)
-    ctx.stroke()
-    ctx.setLineDash([])
-    ctx.fillStyle='#223355'
-    ctx.font='10px Segoe UI'
-    ctx.textAlign='right'
-    ctx.fillText(label, padL-4, y+4)
-  })
-
-  layers.forEach(([name,score],i)=>{
-    const x   = padL + i*(barW+gap)
-    const col = scoreToColor(score, 1)
-
-    if(i < done){
-      const bits  = scoreToBits(score)
-      const ratio = bits/16
-      const barH  = Math.max(3, plotH*ratio)
-      const y     = padT + plotH - barH
-
-      // Glow behind compressed bar
-      ctx.fillStyle = scoreToColor(score, 0.08)
-      ctx.fillRect(x, padT, barW, plotH)
-
-      // Compressed bar
-      ctx.fillStyle = col
-      ctx.fillRect(x, y, barW, barH)
-
-      // Original height line
-      const origY = padT + plotH - plotH*0.95
-      ctx.strokeStyle='#223355'
-      ctx.lineWidth=1
-      ctx.beginPath()
-      ctx.moveTo(x, origY)
-      ctx.lineTo(x+barW, origY)
-      ctx.stroke()
-
-    } else {
-      // Uncompressed — show full height dim bar
-      const barH = Math.max(3, plotH*0.95)
-      const y    = padT + plotH - barH
-      ctx.fillStyle='#111133'
-      ctx.fillRect(x, y, barW, barH)
-    }
-
-    // Layer number
-    if(i%3===0){
-      ctx.fillStyle='#223355'
-      ctx.font='9px Segoe UI'
-      ctx.textAlign='center'
-      ctx.fillText(i, x+barW/2, H-padB+14)
-    }
-  })
-
-  // Bit labels above completed bars
-  if(done>0){
-    layers.slice(0,done).forEach(([name,score],i)=>{
-      const x    = padL + i*(barW+gap)
-      const bits = scoreToBits(score)
-      const col  = scoreToColor(score)
-      const ratio = bits/16
-      const y     = padT + plotH - plotH*ratio - 8
-
-      if(barW>10){
-        ctx.fillStyle=col
-        ctx.font='bold 8px Segoe UI'
-        ctx.textAlign='center'
-        ctx.fillText(bits, x+barW/2, y)
-      }
-    })
-  }
-}
-
-function startCompressAnim(){
-  const canvas = $('cmp-canvas')
-  if(!canvas) return
-  const W = canvas.parentElement?.offsetWidth || 800
-  const H = (canvas.parentElement?.offsetHeight||400) - 130
-  canvas.width  = W
-  canvas.height = H
-  const ctx = canvas.getContext('2d')
-
-  const layers = getLayerArray()
-  compStep = 0
-  $('log-panel').innerHTML=''
-
-  const typeMap = {8:'Q8_0',6:'Q6_K',4:'Q4_0',3:'Q3_K'}
-
-  compInterval = setInterval(()=>{
-    if(compStep >= layers.length){
-      clearInterval(compInterval)
-      drawCompressFrame(ctx, W, H, layers, layers.length)
-      return
-    }
-
-    const [name, score] = layers[compStep]
-    const bits  = scoreToBits(score)
-    const layerNum = name.replace('layer_','')
-    const cls = bits===8?'lq8':bits===6?'lq6':bits===4?'lq4':'lq3'
-
-    addLog(`layer ${layerNum.padStart(2,' ')} | score ${score.toFixed(4)} | ${typeMap[bits]||'Q4_0'} | ${bits}-bit`, cls)
-
-    compStep++
-    drawCompressFrame(ctx, W, H, layers, compStep)
-  }, 60)
-}
-
-function stopCompressAnim(){
-  if(compInterval) clearInterval(compInterval)
-}
-
-// ── Chat ────────────────────────────────────────────
-
-async function sendChat(){
-  const input  = $('chat-input')
-  const prompt = input.value.trim()
-  if(!prompt) return
-  input.value  = ''
-  const box    = $('chat-box')
-
-  const uEl    = document.createElement('div')
-  uEl.className='msg-user'
-  uEl.textContent=prompt
-  box.appendChild(uEl)
-
-  const bEl    = document.createElement('div')
-  bEl.className='msg-bot thinking'
-  bEl.textContent='thinking...'
-  box.appendChild(bEl)
-  box.scrollTop=box.scrollHeight
-
-  try{
-    const r=await apiPost('/chat',{prompt,max_new_tokens:100,temperature:0.7})
-    bEl.className='msg-bot'
-    bEl.textContent=r.response
-    bEl.title=`${r.tokens_per_sec} tok/s — ${r.tokens_generated} tokens`
-  }catch(e){
-    bEl.className='msg-bot'
-    bEl.style.color='var(--red)'
-    bEl.textContent='Error: '+e.message
-  }
-  box.scrollTop=box.scrollHeight
-}
-
-// ── Init ────────────────────────────────────────────
-
-window.addEventListener('resize',()=>{
-  const active=document.querySelector('.tab-content.active')
-  if(active?.id==='tab-network') drawNN()
-  if(active?.id==='tab-compress') drawCompressStatic()
-})
-
-requestAnimationFrame(() => { drawNN() })
-</script>
+<script src="/static/app.js?v=20260509"></script>
 </body>
 </html>

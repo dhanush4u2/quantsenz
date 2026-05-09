@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.responses import Response
 from pydantic import BaseModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -26,6 +27,20 @@ from engine.gguf_rewriter import GGUFRewriter
 app = FastAPI(title="QuantSense API")
 app.add_middleware(CORSMiddleware,
     allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+# Serve static files with no-cache headers to always deliver latest UI
+from starlette.middleware.base import BaseHTTPMiddleware
+
+class NoCacheStaticMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/static"):
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
+        return response
+
+app.add_middleware(NoCacheStaticMiddleware)
 app.mount("/static", StaticFiles(directory="frontend"), name="static")
 
 MODEL_ID = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
@@ -86,7 +101,14 @@ def run_benchmark(engine: InferenceEngine, runs: int = 2) -> dict:
 
 @app.get("/")
 def root():
-    return FileResponse("frontend/index.html")
+    return FileResponse(
+        "frontend/index.html",
+        headers={
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
+    )
 
 @app.get("/status")
 def get_status():
@@ -98,16 +120,20 @@ def get_status():
         "model_size_mb": state["model_size_mb"],
     }
 
+class LoadRequest(BaseModel):
+    model_name: str = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+
 @app.post("/load")
-def load_model():
+def load_model(req: LoadRequest = LoadRequest()):
     state["status"] = "loading"
     try:
-        print(f"\nLoading {MODEL_ID}...")
-        tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
+        model_id = req.model_name.strip() or MODEL_ID
+        print(f"\nLoading {model_id}...")
+        tokenizer = AutoTokenizer.from_pretrained(model_id)
 
         # float32 is faster than float16 on CPU
         model = AutoModelForCausalLM.from_pretrained(
-            MODEL_ID,
+            model_id,
             torch_dtype=torch.float32,
             low_cpu_mem_usage=True,
         )
@@ -126,10 +152,10 @@ def load_model():
         state["last_quantizer"] = None
         state["status"]        = "ready"
 
-        print(f"✓ Loaded {params/1e9:.2f}B params | {size_mb} MB")
+        print(f"\u2713 Loaded {params/1e9:.2f}B params | {size_mb} MB")
         return {
             "status":    "ready",
-            "model":     MODEL_ID,
+            "model":     model_id,
             "params_B":  round(params / 1e9, 3),
             "size_mb":   size_mb,
         }
